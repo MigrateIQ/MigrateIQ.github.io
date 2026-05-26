@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MigrateIQ — Migrate legacy .NET apps to AWS, faster with AI</title>
+  <meta name="description" content="AI-powered .NET to AWS migration. Free prompt library, cohort program, and migration tools by Hitesh Singh Tarkar." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080a0f;
+      --surface: #0f1118;
+      --surface2: #151820;
+      --border: rgba(255,255,255,0.06);
+      --border2: rgba(255,255,255,0.1);
+      --text: #eef2f7;
+      --muted: rgba(255,255,255,0.45);
+      --faint: rgba(255,255,255,0.05);
+      --green: #00e5a0;
+      --green-dim: rgba(0,229,160,0.08);
+      --green-border: rgba(0,229,160,0.18);
+      --green-glow: rgba(0,229,160,0.15);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245,158,11,0.07);
+      --amber-border: rgba(245,158,11,0.15);
+      --blue: #60a5fa;
+      --blue-dim: rgba(96,165,250,0.08);
+      --blue-border: rgba(96,165,250,0.18);
+      --orange: #fb923c;
+      --orange-dim: rgba(251,146,60,0.08);
+      --orange-border: rgba(251,146,60,0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 0 24px;
+      background: rgba(8,10,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1000px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .logo {
+      font-size: 1.1rem; font-weight: 800; letter-spacing: -0.03em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .logo-dot { color: var(--green); }
+    .logo-iq { color: var(--text); }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-links a {
+      color: var(--muted); font-size: 0.82rem; font-weight: 600;
+      text-decoration: none; padding: 6px 12px; border-radius: 8px;
+      transition: all 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--faint); }
+    .nav-cta {
+      background: var(--green) !important; color: #000 !important;
+      font-weight: 700 !important; padding: 7px 16px !important;
+      border-radius: 8px !important;
+    }
+    .nav-cta:hover { background: #33edba !important; }
+    @media(max-width:600px){
+      .nav-links a:not(.nav-cta) { display: none; }
+    }
+
+    /* ── SECTIONS ── */
+    section { position: relative; z-index: 1; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 100px 24px 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse, rgba(0,229,160,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--green-dim); border: 1px solid var(--green-border);
+      border-radius: 999px; padding: 6px 16px;
+      font-size: 0.75rem; color: var(--green); font-weight: 600;
+      margin-bottom: 28px; letter-spacing: 0.02em;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 800; letter-spacing: -0.04em; line-height: 1.05;
+      margin-bottom: 20px; max-width: 780px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero h1 span { color: var(--green); }
+
+    .hero-sub {
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      color: var(--muted); max-width: 520px; line-height: 1.65;
+      margin-bottom: 40px; font-weight: 400;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .btn-primary {
+      background: var(--green); color: #000; font-weight: 700;
+      padding: 13px 28px; border-radius: 10px; border: none;
+      font-size: 0.9rem; cursor: pointer; font-family: inherit;
+      text-decoration: none; display: inline-block;
+      transition: all 0.15s; letter-spacing: -0.01em;
+    }
+    .btn-primary:hover { background: #33edba; transform: translateY(-1px); box-shadow: 0 8px 24px var(--green-glow); }
+    .btn-secondary {
+      background: var(--faint); color: var(--text); font-weight: 600;
+      padding: 13px 28px; border-radius: 10px;
+      border: 1px solid var(--border2);
+      font-size: 0.9rem; cursor: pointer; font-family: inherit;
+      text-decoration: none; display: inline-block;
+      transition: all 0.15s;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.08); }
+
+    /* Stats row */
+    .stats {
+      display: flex; gap: 40px; margin-top: 64px; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 1.8rem; font-weight: 800; color: var(--green); letter-spacing: -0.04em; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 2px; font-weight: 500; }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      color: rgba(255,255,255,0.15); font-size: 0.72rem; letter-spacing: 0.1em;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      animation: fadeUp 0.6s 0.8s ease both;
+    }
+    .scroll-arrow { animation: bounce 1.8s infinite; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(4px)} }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how {
+      padding: 80px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .section-label {
+      text-align: center; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.12em; color: var(--green); margin-bottom: 12px; text-transform: uppercase;
+    }
+    .section-title {
+      text-align: center; font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px;
+    }
+    .section-sub {
+      text-align: center; color: var(--muted); font-size: 0.88rem;
+      max-width: 440px; margin: 0 auto 48px; line-height: 1.6; font-weight: 400;
+    }
+    .steps {
+      max-width: 860px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+    }
+    @media(max-width:640px){ .steps { grid-template-columns: 1fr; } }
+    .step {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 28px 24px; position: relative; overflow: hidden;
+    }
+    .step:first-child { border-radius: 14px 0 0 14px; }
+    .step:last-child { border-radius: 0 14px 14px 0; }
+    @media(max-width:640px){
+      .step:first-child { border-radius: 14px 14px 0 0; }
+      .step:last-child { border-radius: 0 0 14px 14px; }
+    }
+    .step-num {
+      font-size: 2.5rem; font-weight: 800; color: rgba(0,229,160,0.12);
+      letter-spacing: -0.04em; line-height: 1; margin-bottom: 16px;
+      font-family: 'DM Mono', monospace;
+    }
+    .step h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; }
+    .step p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; font-weight: 400; }
+    .step-icon { font-size: 1.6rem; margin-bottom: 12px; }
+
+    /* ── PROMPTS SECTION ── */
+    .prompts-section { padding: 80px 24px; border-top: 1px solid var(--border); }
+
+    .filters {
+      display: flex; gap: 8px; margin-bottom: 28px;
+      justify-content: center; flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 7px 16px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--border2); cursor: pointer; transition: all 0.15s;
+      background: transparent; color: var(--muted); font-family: inherit;
+    }
+    .filter-btn:hover { color: var(--text); background: var(--faint); }
+    .filter-btn.active { background: var(--green); color: #000; border-color: transparent; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 12px; max-width: 860px; margin: 0 auto 40px;
+    }
+    @media(max-width:600px){ .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px; cursor: pointer;
+      transition: all 0.15s; text-align: left;
+    }
+    .card:hover {
+      background: var(--surface2);
+      border-color: rgba(0,229,160,0.22);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+    .card-icon { font-size: 1.6rem; }
+    .tag {
+      font-size: 0.65rem; padding: 3px 9px; border-radius: 999px;
+      font-weight: 700; border: 1px solid; white-space: nowrap; letter-spacing: 0.02em;
+    }
+    .tag-assessment { background: rgba(245,158,11,0.08); color: #f59e0b; border-color: rgba(245,158,11,0.2); }
+    .tag-code { background: var(--blue-dim); color: var(--blue); border-color: var(--blue-border); }
+    .tag-aws { background: var(--orange-dim); color: var(--orange); border-color: var(--orange-border); }
+    .tag-testing { background: var(--green-dim); color: var(--green); border-color: var(--green-border); }
+
+    .card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+    .card:hover h3 { color: var(--green); }
+    .card-tagline { font-size: 0.75rem; color: rgba(255,255,255,0.22); margin-bottom: 8px; }
+    .card-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.55; font-weight: 400; }
+    .card-arrow { margin-top: 14px; font-size: 0.75rem; color: var(--green); font-weight: 600; opacity: 0; transition: opacity 0.15s; }
+    .card:hover .card-arrow { opacity: 1; }
+
+    /* ── PRO CTA ── */
+    .pro-cta {
+      max-width: 860px; margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 18px; padding: 40px 32px; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .pro-cta::before {
+      content: ''; position: absolute; top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(0,229,160,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .pro-cta-lock { font-size: 2rem; margin-bottom: 12px; }
+    .pro-cta h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.02em; }
+    .pro-cta p { color: var(--muted); font-size: 0.85rem; max-width: 440px; margin: 0 auto 24px; line-height: 1.6; font-weight: 400; }
+    .price-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px; }
+    .price-old { color: rgba(255,255,255,0.18); text-decoration: line-through; font-size: 0.9rem; }
+    .price-new { color: var(--green); font-weight: 800; font-size: 1.6rem; letter-spacing: -0.03em; }
+    .price-badge {
+      background: var(--green-dim); border: 1px solid var(--green-border);
+      color: var(--green); font-size: 0.68rem; padding: 3px 9px;
+      border-radius: 999px; font-weight: 700; letter-spacing: 0.04em;
+    }
+
+    /* ── COHORT ── */
+    .cohort {
+      padding: 80px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .cohort-inner {
+      max-width: 860px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+    }
+    @media(max-width:640px){ .cohort-inner { grid-template-columns: 1fr; } }
+    .cohort-left h2 {
+      font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 14px;
+    }
+    .cohort-left h2 span { color: var(--green); }
+    .cohort-left p { color: var(--muted); font-size: 0.88rem; line-height: 1.65; margin-bottom: 28px; font-weight: 400; }
+    .cohort-features { list-style: none; margin-bottom: 32px; display: flex; flex-direction: column; gap: 10px; }
+    .cohort-features li {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.84rem; color: var(--muted); font-weight: 400;
+    }
+    .cohort-features li::before { content: '✦'; color: var(--green); font-size: 0.7rem; margin-top: 3px; flex-shrink: 0; }
+    .cohort-right {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .cohort-week {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .cohort-week:last-child { border-bottom: none; padding-bottom: 0; }
+    .week-num {
+      background: var(--green-dim); border: 1px solid var(--green-border);
+      color: var(--green); font-size: 0.65rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+      font-family: 'DM Mono', monospace; flex-shrink: 0; margin-top: 2px;
+    }
+    .week-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 3px; }
+    .week-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.4; font-weight: 400; }
+
+    /* ── ABOUT ── */
+    .about {
+      padding: 80px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .about-inner {
+      max-width: 600px; margin: 0 auto; text-align: center;
+    }
+    .avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), #0099ff);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin: 0 auto 20px;
+      border: 2px solid var(--green-border);
+    }
+    .about h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .about-role { color: var(--green); font-size: 0.82rem; font-weight: 600; margin-bottom: 16px; letter-spacing: 0.02em; }
+    .about p { color: var(--muted); font-size: 0.88rem; line-height: 1.7; font-weight: 400; margin-bottom: 24px; }
+    .social-links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .social-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--faint); border: 1px solid var(--border2);
+      color: var(--muted); font-size: 0.78rem; font-weight: 600;
+      padding: 7px 14px; border-radius: 8px; text-decoration: none;
+      transition: all 0.15s;
+    }
+    .social-link:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px; text-align: center;
+      color: rgba(255,255,255,0.18); font-size: 0.75rem; font-weight: 400;
+    }
+    footer span { color: var(--green); }
+
+    /* ── MODAL ── */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+      z-index: 200; align-items: center; justify-content: center; padding: 16px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 20px; max-width: 660px; width: 100%;
+      max-height: 88vh; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+    }
+    .modal-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding: 22px 22px 18px; border-bottom: 1px solid var(--border);
+    }
+    .modal-head-left { display: flex; align-items: center; gap: 12px; }
+    .modal-icon { font-size: 1.8rem; }
+    .modal-title { font-weight: 800; font-size: 1rem; margin-bottom: 5px; letter-spacing: -0.02em; }
+    .modal-close {
+      background: var(--faint); border: 1px solid var(--border);
+      color: var(--muted); font-size: 1rem; cursor: pointer;
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; flex-shrink: 0;
+    }
+    .modal-close:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+    .modal-body { overflow-y: auto; flex: 1; padding: 20px; }
+    .prompt-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 14px;
+    }
+    .prompt-text {
+      font-family: 'DM Mono', monospace; font-size: 0.72rem;
+      color: rgba(0,229,160,0.7); white-space: pre-wrap; line-height: 1.65;
+    }
+    .tip-box {
+      display: flex; gap: 10px; background: var(--amber-dim);
+      border: 1px solid var(--amber-border); border-radius: 10px; padding: 13px;
+    }
+    .tip-text { font-size: 0.77rem; color: rgba(245,158,11,0.75); line-height: 1.5; font-weight: 400; }
+    .modal-foot {
+      padding: 16px 20px; border-top: 1px solid var(--border);
+      display: flex; gap: 10px;
+    }
+    .copy-btn {
+      flex: 1; padding: 11px; border-radius: 10px; border: none;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      font-family: inherit; transition: all 0.15s;
+      background: var(--green); color: #000; letter-spacing: -0.01em;
+    }
+    .copy-btn:hover { background: #33edba; }
+    .copy-btn.copied { background: var(--green-dim); color: var(--green); border: 1px solid var(--green-border); }
+    .close-btn {
+      padding: 11px 20px; border-radius: 10px;
+      border: 1px solid var(--border2); background: none;
+      color: var(--muted); font-size: 0.88rem; cursor: pointer; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .close-btn:hover { background: var(--faint); color: var(--text); }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <span class="logo-dot">Migrate</span><span class="logo-iq">IQ</span>
+    </div>
+    <div class="nav-links">
+      <a href="#prompts">Prompts</a>
+      <a href="#cohort">Cohort</a>
+      <a href="#about">About</a>
+      <a href="https://forms.gle/C1KxrQXdukCrMV5q6" class="nav-cta">Join Cohort →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-glow"></div>
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    Cohort Batch 1 — Now Open
+  </div>
+  <h1>Migrate legacy <span>.NET apps</span><br>to AWS — faster with AI</h1>
+  <p class="hero-sub">
+    Stop spending months on manual migration. Use Claude Code + AWS Transform for .NET to migrate in weeks — with confidence.
+  </p>
+  <div class="hero-actions">
+    <a href="#prompts" class="btn-primary">Get Free Prompts</a>
+    <a href="https://forms.gle/C1KxrQXdukCrMV5q6" class="btn-secondary">Join the Cohort</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">550+</div><div class="stat-label">Newsletter Subscribers</div></div>
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Free Prompts</div></div>
+    <div class="stat"><div class="stat-num">4</div><div class="stat-label">Week Cohort Program</div></div>
+    <div class="stat"><div class="stat-num">.NET→AWS</div><div class="stat-label">Migration Focus</div></div>
+  </div>
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <span class="scroll-arrow">↓</span>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="section-label">How It Works</div>
+  <h2 class="section-title">Migration made simple</h2>
+  <p class="section-sub">A proven 3-step approach using AI to cut migration time by 60%</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon">🔍</div>
+      <h3>Assess Your Repos</h3>
+      <p>Use our free prompts to score complexity, identify blockers, and plan migration waves before writing a single line of code.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon">⚡</div>
+      <h3>Migrate with Claude Code</h3>
+      <p>Use battle-tested Claude Code prompts + AWS Transform for .NET to automate the heavy lifting — Web Forms, WCF, EF6 and more.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon">☁️</div>
+      <h3>Deploy on AWS</h3>
+      <p>Ship containerized .NET 8 apps to ECS Fargate with proper secrets management, logging, and CI/CD pipelines from day one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROMPTS -->
+<section class="prompts-section" id="prompts">
+  <div class="section-label">Free Prompt Library</div>
+  <h2 class="section-title">8 prompts. Zero fluff.</h2>
+  <p class="section-sub">Copy-paste prompts that give you production-ready output in Claude Code. No prompt engineering needed.</p>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterCards('All',this)">All</button>
+    <button class="filter-btn" onclick="filterCards('Assessment',this)">Assessment</button>
+    <button class="filter-btn" onclick="filterCards('Code Migration',this)">Code Migration</button>
+    <button class="filter-btn" onclick="filterCards('AWS & Cloud',this)">AWS & Cloud</button>
+    <button class="filter-btn" onclick="filterCards('Testing',this)">Testing</button>
+  </div>
+
+  <div class="grid" id="promptGrid"></div>
+
+  <!-- Pro CTA -->
+  <div class="pro-cta">
+    <div class="pro-cta-lock">🔒</div>
+    <h3>22 More Prompts in the Pro Pack</h3>
+    <p>WCF → Lambda, MSMQ → SQS, Migration ROI Calculator, CTO Stakeholder decks, GitHub Actions CI/CD & more.</p>
+    <div class="price-row">
+      <span class="price-old">₹1,999</span>
+      <span class="price-new">₹999</span>
+      <span class="price-badge">LAUNCH PRICE</span>
+    </div>
+    <a href="YOUR_GUMROAD_LINK" class="btn-primary">Get Pro Pack — ₹999</a>
+  </div>
+</section>
+
+<!-- COHORT -->
+<section class="cohort" id="cohort">
+  <div class="cohort-inner">
+    <div class="cohort-left">
+      <h2>Learn to migrate<br><span>.NET apps to AWS</span><br>with AI</h2>
+      <p>A hands-on 4-week cohort where you migrate a real .NET application to AWS using Claude Code and AWS Transform for .NET — guided by someone who does this professionally.</p>
+      <ul class="cohort-features">
+        <li>Live weekly sessions with real code walkthroughs</li>
+        <li>Private community of .NET migration practitioners</li>
+        <li>Full Pro Prompt Pack included (₹999 value)</li>
+        <li>Certificate of completion</li>
+        <li>Lifetime access to session recordings</li>
+      </ul>
+      <a href="https://forms.gle/C1KxrQXdukCrMV5q6" class="btn-primary">Join Batch 1 →</a>
+    </div>
+    <div class="cohort-right">
+      <div class="cohort-week">
+        <span class="week-num">WEEK 1</span>
+        <div>
+          <div class="week-title">Assessment & Planning</div>
+          <div class="week-desc">Repo analysis, dependency audits, migration wave planning using AI prompts</div>
+        </div>
+      </div>
+      <div class="cohort-week">
+        <span class="week-num">WEEK 2</span>
+        <div>
+          <div class="week-title">Code Migration</div>
+          <div class="week-desc">Web Forms, WCF, EF6 migration using Claude Code + AWS Transform for .NET</div>
+        </div>
+      </div>
+      <div class="cohort-week">
+        <span class="week-num">WEEK 3</span>
+        <div>
+          <div class="week-title">AWS Deployment</div>
+          <div class="week-desc">Dockerization, ECS Fargate, Secrets Manager, CloudWatch setup</div>
+        </div>
+      </div>
+      <div class="cohort-week">
+        <span class="week-num">WEEK 4</span>
+        <div>
+          <div class="week-title">CI/CD & Go-Live</div>
+          <div class="week-desc">GitHub Actions pipeline, blue/green deployment, production checklist</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="avatar">👨‍💻</div>
+    <h2>Hitesh Singh Tarkar</h2>
+    <div class="about-role">Cloud Practitioner · .NET Migration Specialist · Builder</div>
+    <p>
+      I help teams migrate legacy .NET applications to AWS using Claude Code and AWS Transform for .NET. 
+      Based in Gurugram, I've been in the cloud trenches — and now I'm sharing everything I know through 
+      MigrateIQ's prompts, cohort, and tools.
+    </p>
+    <div class="social-links">
+      <a href="https://www.linkedin.com/in/hiteshsinghtarkar" class="social-link" target="_blank">💼 LinkedIn</a>
+      <a href="https://x.com/hstarkar87" class="social-link" target="_blank">𝕏 @hstarkar87</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 <span>MigrateIQ</span> · Built by Hitesh Singh Tarkar · Gurugram, India</p>
+</footer>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-head-left">
+        <span class="modal-icon" id="modalIcon"></span>
+        <div>
+          <div class="modal-title" id="modalTitle"></div>
+          <span class="tag" id="modalTag"></span>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="prompt-box">
+        <pre class="prompt-text" id="modalPrompt"></pre>
+      </div>
+      <div class="tip-box">
+        <span style="font-size:0.9rem;flex-shrink:0;margin-top:1px">💡</span>
+        <p class="tip-text" id="modalTip"></p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">Copy Prompt</button>
+      <button class="close-btn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const prompts = [
+  {
+    id:1, icon:"🔍", title:"Repo Complexity Analyzer", category:"Assessment",
+    tagline:"Know before you migrate",
+    desc:"Get a complexity score, risk areas, and effort estimate before touching a single line of code.",
+    tip:"Paste your entire .csproj file or run 'dotnet list package' output for best results.",
+    prompt:`You are a senior .NET migration architect. Analyze this .NET Framework solution and provide a structured migration assessment.
+
+Return your analysis in this format:
+
+**COMPLEXITY SCORE: X/10**
+
+**Framework Version & Target:**
+- Current: [detected version]
+- Recommended target: .NET 8
+
+**High-Risk Areas:**
+- List Windows-only APIs (P/Invoke, COM, Registry, etc.)
+- List deprecated packages with no .NET 8 equivalent
+- List any unsafe code blocks
+
+**Effort Estimate:**
+- Developer days: [range]
+- Recommended team size: [number]
+- Suggested timeline: [weeks]
+
+**Migration Strategy:**
+- Recommended approach: [Rehost / Replatform / Refactor]
+- Reason: [2-3 lines]
+
+**Top 3 Blockers to resolve first:**
+1.
+2.
+3.
+
+[PASTE YOUR .csproj OR SOLUTION STRUCTURE BELOW]`
+  },
+  {
+    id:2, icon:"📦", title:"NuGet Dependency Auditor", category:"Assessment",
+    tagline:"No migration surprise packages",
+    desc:"Find which NuGet packages are blocking your migration and get exact replacement recommendations.",
+    tip:"Copy from packages.config or the <ItemGroup> section of your .csproj file.",
+    prompt:`You are a .NET ecosystem expert. Audit these NuGet packages for .NET 8 compatibility.
+
+For each package, provide:
+
+| Package | Current Version | .NET 8 Compatible | Action Required | Replacement (if needed) |
+|---------|----------------|-------------------|-----------------|------------------------|
+| ...     | ...            | ✅ / ❌ / ⚠️       | Keep/Replace/Remove | ... |
+
+After the table, provide:
+
+**CRITICAL BLOCKERS** (must resolve before migration):
+- List packages that will break migration
+
+**EASY WINS** (compatible, no action needed):
+- Count of packages requiring zero changes
+
+**MIGRATION RISK SCORE: X/10**
+
+[PASTE YOUR packages.config OR .csproj <PackageReference> SECTION BELOW]`
+  },
+  {
+    id:3, icon:"🔄", title:"Web Forms → Razor Pages", category:"Code Migration",
+    tagline:"The most common migration headache",
+    desc:"Convert ASP.NET Web Forms code-behind files to modern Razor Pages with business logic preserved.",
+    tip:"Include both the .aspx markup AND the .aspx.cs code-behind for complete conversion.",
+    prompt:`You are a senior ASP.NET Core developer. Convert this Web Forms page to a Razor Page.
+
+Follow these rules:
+- Preserve ALL business logic exactly — no silent behavior changes
+- Use C# 12 features where appropriate (primary constructors, pattern matching)
+- Replace Page lifecycle events (Page_Load, etc.) with Razor Page handlers (OnGet, OnPost)
+- Use constructor injection for all dependencies
+- Add [BindProperty] attributes where needed
+- Replace Response.Redirect with RedirectToPage()
+- Add XML summary comments on the PageModel explaining what changed
+
+Output format:
+1. **[FileName].cshtml** — the Razor markup
+2. **[FileName].cshtml.cs** — the PageModel class
+3. **Migration Notes** — bullet list of behavioral changes to verify in testing
+
+[PASTE YOUR .aspx AND .aspx.cs CODE BELOW]`
+  },
+  {
+    id:4, icon:"🗄️", title:"EF6 → EF Core Migrator", category:"Code Migration",
+    tagline:"Database layer done right",
+    desc:"Migrate Entity Framework 6 DbContext and models to EF Core 8 with breaking change warnings.",
+    tip:"Include your DbContext class plus at least 2-3 entity model classes for context.",
+    prompt:`You are an Entity Framework Core expert. Migrate this EF6 code to EF Core 8.
+
+**1. DbContext Migration**
+- Update base class and constructor patterns
+- Replace Database.SetInitializer with Migrations
+- Update OnModelCreating for EF Core Fluent API syntax changes
+
+**2. Model Changes**
+- Flag virtual navigation properties (lazy loading behavior changed)
+- Update [Key], [ForeignKey] attribute usage
+- Note any complex type changes
+
+**3. LINQ Query Warnings**
+- Flag queries that evaluate differently in EF Core (client vs server evaluation)
+- Highlight N+1 query risks
+- Suggest .AsNoTracking() candidates for read-only queries
+
+**4. Breaking Changes Checklist:**
+- [ ] Cascade delete behavior
+- [ ] Lazy loading (requires proxy package now)
+- [ ] String comparison behavior
+- [ ] Timestamp/rowversion handling
+
+Output the migrated code with inline comments marking every change made.
+
+[PASTE YOUR DbContext AND MODEL CLASSES BELOW]`
+  },
+  {
+    id:5, icon:"🐳", title:"AWS-Ready Dockerfile Generator", category:"AWS & Cloud",
+    tagline:"Container-ready in minutes",
+    desc:"Generate a production-grade, security-hardened Dockerfile optimized for AWS ECS Fargate.",
+    tip:"Share your Program.cs and .csproj — the generator needs to know your app type (Web API, Worker, etc.)",
+    prompt:`You are a DevOps engineer specializing in .NET containerization for AWS.
+
+Generate a production-ready multi-stage Dockerfile for this .NET 8 application.
+
+Requirements:
+- Multi-stage build (build stage + runtime stage)
+- Use official Microsoft .NET 8 images
+- Non-root user for security (principle of least privilege)
+- Optimized layer caching (copy .csproj and restore before copying source)
+- Health check endpoint at /health
+- Environment variable placeholders for AWS ECS task definitions
+- Labels for AWS tagging strategy (app name, version, team)
+
+Also provide:
+1. **.dockerignore** file contents
+2. **docker-compose.yml** for local testing
+3. **ECS Task Definition snippet** showing how to pass environment variables
+4. **Build & push commands** for Amazon ECR
+
+Add comments explaining each Dockerfile instruction.
+
+[PASTE YOUR Program.cs AND .csproj FILE BELOW]`
+  },
+  {
+    id:6, icon:"🔐", title:"Hardcoded Secrets Hunter", category:"AWS & Cloud",
+    tagline:"Find secrets before AWS rejects you",
+    desc:"Scan your codebase for hardcoded credentials and replace them with AWS Secrets Manager calls.",
+    tip:"Also paste any config files like web.config or app.config for complete coverage.",
+    prompt:`You are a cloud security engineer. Scan this code for hardcoded secrets and insecure configuration patterns.
+
+**STEP 1 — DETECTION**
+Find and flag:
+- Connection strings with embedded credentials
+- API keys, tokens, passwords in appsettings.json or code
+- Hardcoded URLs that should be environment-specific
+- Any string containing: password, secret, key, token, connectionstring
+
+**STEP 2 — REMEDIATION**
+For each finding, provide the fixed code using:
+- AWS Secrets Manager for sensitive values (connection strings, API keys)
+- AWS Parameter Store (SSM) for non-sensitive config (URLs, feature flags)
+- Environment variables for container-level config
+
+**STEP 3 — MIGRATION CODE**
+Provide:
+1. Updated appsettings.json (with placeholders only, no real values)
+2. Startup/Program.cs code to load from AWS Secrets Manager
+3. Required NuGet packages: AWSSDK.SecretsManager, AWSSDK.Extensions.NETCore.Setup
+4. IAM policy snippet the ECS task role needs
+
+[PASTE YOUR appsettings.json AND STARTUP/PROGRAM.cs BELOW]`
+  },
+  {
+    id:7, icon:"🧪", title:"xUnit Test Generator", category:"Testing",
+    tagline:"Ship with confidence",
+    desc:"Auto-generate xUnit tests with mocks for your migrated .NET 8 service classes.",
+    tip:"Include the interface your service implements for better mock generation.",
+    prompt:`You are a senior .NET test engineer. Write comprehensive xUnit tests for this service class.
+
+Follow these standards:
+- Use xUnit 2.x with [Fact] and [Theory] attributes
+- Use Moq for all external dependencies
+- Use FluentAssertions for readable assertions
+- Follow AAA pattern (Arrange, Act, Assert) with clear comments
+
+Cover these scenarios:
+1. **Happy path** — successful execution with valid inputs
+2. **Edge cases** — null inputs, empty collections, boundary values
+3. **Exception scenarios** — expected exceptions with Assert.Throws
+4. **Async methods** — proper async/await in test methods
+
+Structure:
+- One test class per service class
+- Descriptive test names: MethodName_Scenario_ExpectedResult
+- Constructor setup with mock initialization
+
+Target: 80%+ line coverage on the provided class.
+
+After tests, add a **Coverage Gap Analysis** listing what's NOT covered and why.
+
+[PASTE YOUR SERVICE CLASS BELOW]`
+  },
+  {
+    id:8, icon:"🗺️", title:"Migration Wave Planner", category:"Assessment",
+    tagline:"Migrate in the right order",
+    desc:"Plan which applications to migrate first based on dependencies, risk, and business impact.",
+    tip:"Even a rough list of app names with their .NET versions is enough to get started.",
+    prompt:`You are a cloud migration strategist. Create a migration wave plan for this application portfolio.
+
+Analyze each application and score it on:
+- **Dependency Score** (1-5): How many other apps depend on it?
+- **Complexity Score** (1-5): Technical migration difficulty
+- **Business Risk** (1-5): Impact if migration fails
+- **Business Value** (1-5): Value gained post-migration
+
+**WAVE 1 — Quick Wins (Week 1-4)**
+| App | Dep Score | Complexity | Risk | Value | Reason |
+|-----|-----------|------------|------|-------|--------|
+
+**WAVE 2 — Core Systems (Week 5-12)**
+[same table]
+
+**WAVE 3 — Complex / High-Risk (Week 13+)**
+[same table]
+
+**DEPENDENCY MAP:**
+Show which apps must migrate before others (prerequisite chain)
+
+**RECOMMENDED STARTING POINT:**
+Name the single best app to start with and explain why.
+
+[PASTE YOUR APPLICATION LIST BELOW]
+Format: AppName | Framework Version | Dependencies | Team Size | Business Criticality`
+  }
+];
+
+const tagClass = { "Assessment":"tag-assessment","Code Migration":"tag-code","AWS & Cloud":"tag-aws","Testing":"tag-testing" };
+let currentPrompt = "";
+
+function renderCards(filter) {
+  const grid = document.getElementById("promptGrid");
+  const list = filter === "All" ? prompts : prompts.filter(p => p.category === filter);
+  grid.innerHTML = list.map(p => `
+    <div class="card" onclick="openModal(${p.id})">
+      <div class="card-top">
+        <span class="card-icon">${p.icon}</span>
+        <span class="tag ${tagClass[p.category]}">${p.category}</span>
+      </div>
+      <h3>${p.title}</h3>
+      <p class="card-tagline">${p.tagline}</p>
+      <p class="card-desc">${p.desc}</p>
+      <div class="card-arrow">View prompt →</div>
+    </div>
+  `).join("");
+}
+
+function filterCards(cat, btn) {
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderCards(cat);
+}
+
+function openModal(id) {
+  const p = prompts.find(x => x.id === id);
+  document.getElementById("modalIcon").textContent = p.icon;
+  document.getElementById("modalTitle").textContent = p.title;
+  const tag = document.getElementById("modalTag");
+  tag.textContent = p.category;
+  tag.className = `tag ${tagClass[p.category]}`;
+  document.getElementById("modalPrompt").textContent = p.prompt;
+  document.getElementById("modalTip").textContent = p.tip;
+  currentPrompt = p.prompt;
+  const btn = document.getElementById("copyBtn");
+  btn.textContent = "Copy Prompt";
+  btn.classList.remove("copied");
+  document.getElementById("overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById("overlay")) return;
+  document.getElementById("overlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function copyPrompt() {
+  navigator.clipboard.writeText(currentPrompt).then(() => {
+    const btn = document.getElementById("copyBtn");
+    btn.textContent = "✓ Copied!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "Copy Prompt"; btn.classList.remove("copied"); }, 2000);
+  });
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { document.getElementById("overlay").classList.remove("open"); document.body.style.overflow = ""; }
+});
+
+renderCards("All");
+</script>
+</body>
+</html>
